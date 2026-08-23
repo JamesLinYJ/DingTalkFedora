@@ -24,6 +24,80 @@ fixture_deb=${test_dir}/com.alibabainc.dingtalk_1.2.3-1_amd64.deb
 output_dir=${test_dir}/rpms
 result_file=${test_dir}/result
 "${root}/tests/make-fixture-deb.sh" "${fixture_deb}" >/dev/null
+
+fake_bin=${test_dir}/fake-bin
+download_dir=${test_dir}/downloads
+download_result=${test_dir}/download-result
+fake_curl_log=${test_dir}/fake-curl.log
+fake_final_url=https://dtapp-pub.dingtalk.com/dingtalk-desktop/xc_dingtalk_update/linux_deb/Release/com.alibabainc.dingtalk_1.2.3_amd64.deb
+mkdir -p -- "${fake_bin}"
+install -p -m 0755 "${root}/tests/fake-curl.sh" "${fake_bin}/curl"
+
+PATH="${fake_bin}:${PATH}" \
+    DINGTALK_FAKE_DEB=${fixture_deb} \
+    DINGTALK_FAKE_FINAL_URL=${fake_final_url} \
+    DINGTALK_FAKE_CURL_LOG=${fake_curl_log} \
+    DINGTALK_FEDORA_RESULT_FILE=${download_result} \
+    "${root}/scripts/download-dingtalk-deb.sh" "${download_dir}"
+mapfile -d '' -t downloaded_debs <"${download_result}"
+[[ ${#downloaded_debs[@]} -eq 1 ]]
+cmp -- "${fixture_deb}" "${downloaded_debs[0]}"
+(cd "${download_dir}" && sha256sum -c -- *.sha256 >/dev/null)
+
+# Resolving the official endpoint happens on every run, but an unchanged,
+# verified version must be reused without a second 400+ MiB transfer.
+PATH="${fake_bin}:${PATH}" \
+    DINGTALK_FAKE_DEB=${fixture_deb} \
+    DINGTALK_FAKE_FINAL_URL=${fake_final_url} \
+    DINGTALK_FAKE_CURL_LOG=${fake_curl_log} \
+    DINGTALK_FEDORA_RESULT_FILE=${download_result} \
+    "${root}/scripts/download-dingtalk-deb.sh" "${download_dir}"
+[[ $(grep -c '^resolve$' "${fake_curl_log}") == 2 ]]
+[[ $(grep -c '^download$' "${fake_curl_log}") == 1 ]]
+
+# A changed cache file must fail its recorded SHA-256 and be replaced from the
+# official URL instead of being converted.
+printf 'corrupt-cache\n' >>"${downloaded_debs[0]}"
+PATH="${fake_bin}:${PATH}" \
+    DINGTALK_FAKE_DEB=${fixture_deb} \
+    DINGTALK_FAKE_FINAL_URL=${fake_final_url} \
+    DINGTALK_FAKE_CURL_LOG=${fake_curl_log} \
+    DINGTALK_FEDORA_RESULT_FILE=${download_result} \
+    "${root}/scripts/download-dingtalk-deb.sh" "${download_dir}"
+cmp -- "${fixture_deb}" "${downloaded_debs[0]}"
+[[ $(grep -c '^resolve$' "${fake_curl_log}") == 3 ]]
+[[ $(grep -c '^download$' "${fake_curl_log}") == 2 ]]
+
+# A path which merely contains "dingtalk.com" must not pass the hostname
+# boundary check.
+outside_log=${test_dir}/outside-curl.log
+if PATH="${fake_bin}:${PATH}" \
+    DINGTALK_FAKE_DEB=${fixture_deb} \
+    DINGTALK_FAKE_FINAL_URL=https://example.invalid/pretend.dingtalk.com/com.alibabainc.dingtalk_1.2.3_amd64.deb \
+    DINGTALK_FAKE_CURL_LOG=${outside_log} \
+    "${root}/scripts/download-dingtalk-deb.sh" "${test_dir}/outside-download" \
+    >/dev/null 2>&1; then
+    die "A non-DingTalk download host was unexpectedly accepted."
+fi
+[[ $(grep -c '^resolve$' "${outside_log}") == 1 ]]
+[[ $(grep -c '^download$' "${outside_log}" || true) == 0 ]]
+
+# GNU ar can list some truncated archives. Ensure the downloader tests the
+# complete compressed control/data streams and rejects one even after retry.
+truncated_deb=${test_dir}/com.alibabainc.dingtalk_1.2.4_amd64.deb
+cp -- "${fixture_deb}" "${truncated_deb}"
+truncate -s -20 "${truncated_deb}"
+truncated_log=${test_dir}/truncated-curl.log
+if PATH="${fake_bin}:${PATH}" \
+    DINGTALK_FAKE_DEB=${truncated_deb} \
+    DINGTALK_FAKE_FINAL_URL=https://dtapp-pub.dingtalk.com/com.alibabainc.dingtalk_1.2.4_amd64.deb \
+    DINGTALK_FAKE_CURL_LOG=${truncated_log} \
+    "${root}/scripts/download-dingtalk-deb.sh" "${test_dir}/truncated-download" \
+    >/dev/null 2>&1; then
+    die "A truncated DingTalk DEB was unexpectedly accepted."
+fi
+[[ $(grep -c '^download$' "${truncated_log}") == 2 ]]
+
 DINGTALK_FEDORA_RESULT_FILE=${result_file} \
     "${root}/scripts/build-dingtalk-rpm.sh" "${fixture_deb}" "${output_dir}"
 

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/JamesLinYJ/dingtalk-fedora/actions/workflows/ci.yml/badge.svg)](https://github.com/JamesLinYJ/dingtalk-fedora/actions/workflows/ci.yml)
 
-把钉钉官方 Linux `.deb` **在本机安全转换成 RPM，并自动安装到 Fedora / RHEL 系发行版**。
+从钉钉官网获取当前 CPU 架构的最新 Linux `.deb`，**在本机安全转换成 RPM，并自动安装到 Fedora / RHEL 系发行版**。
 
 本项目不包含、不缓存、也不发布钉钉安装包或任何钉钉专有二进制。生成的 RPM 只留在你的电脑上。
 
@@ -19,24 +19,26 @@
 
 本项目会从开源源代码构建两个**仅供钉钉使用的私有兼容包**，安装到 `/usr/lib64/dingtalk-compat`，不会替换系统 OpenLDAP 或 Pango。
 
-## 快速使用
-
-### 1. 下载官方 DEB
-
-从[钉钉官方下载页](https://www.dingtalk.com/download)下载与电脑架构一致的 Linux DEB。目前已验证 `amd64` / `x86_64`；`arm64` 构建路径为实验性支持。
-
-### 2. 一键安装
+## 一键安装
 
 ```bash
 git clone https://github.com/JamesLinYJ/dingtalk-fedora.git
 cd dingtalk-fedora
-./install.sh ~/Downloads/com.alibabainc.dingtalk_*.deb
+./install.sh
 ```
 
-如果 DEB 位于 `~/Downloads` 且文件名包含 `dingtalk`，可以省略路径：
+不需要预先寻找下载链接。安装器每次都会解析[钉钉官方下载入口](https://www.dingtalk.com/download)，按本机架构选择官方 `amd64` 或 `arm64` DEB，下载完成后再转换、安装并验收。下载支持断点续传，并缓存到：
 
 ```bash
-./install.sh
+~/.cache/dingtalk-fedora/downloads/
+```
+
+官网仍是最新版且本地文件通过 SHA-256 复核时会直接复用，不会重复下载约 400 MiB 的安装包。
+
+也可以显式传入已下载的官方 DEB，用于离线转换或固定版本：
+
+```bash
+./install.sh ~/Downloads/com.alibabainc.dingtalk_*.deb
 ```
 
 安装器只在需要安装依赖和 RPM 时调用 `sudo`。不要使用 `sudo ./install.sh`。
@@ -54,18 +56,20 @@ cd dingtalk-fedora
 例如只生成 RPM：
 
 ```bash
-./install.sh --build-only --output ./dist ~/Downloads/dingtalk.deb
+./install.sh --build-only --output ./dist
 ```
 
 输出包括：
 
-- `com.alibabainc.dingtalk-*.rpm`：从你提供的官方 DEB 本地生成；
+- `com.alibabainc.dingtalk-*.rpm`：从自动下载或显式提供的官方 DEB 本地生成；
 - `dingtalk-private-openldap24-*.rpm`：私有 OpenLDAP 2.4 ABI；
 - `dingtalk-private-pangox-*.rpm`：私有 Pangox 运行库。
 
 ## 安全设计
 
 - 校验 DEB 包名和 CPU 架构；
+- 只接受钉钉官网架构入口，并拒绝跳转到 `dingtalk.com` 域名以外的地址；
+- 官方 DEB 使用 `.part` 文件断点续传，完成后检查 Debian 归档结构并记录本地 SHA-256；
 - 流式、安全地解包 tar，拒绝绝对路径、`..` 穿越、越界链接、设备文件和 FIFO；
 - 只允许 DEB 写入 `opt/apps/com.alibabainc.dingtalk`；
 - 不执行 DEB 中的 `preinst`、`postinst`、`prerm` 或 `postrm`；
@@ -78,7 +82,7 @@ cd dingtalk-fedora
 
 ## 更新和卸载
 
-下载新的官方 DEB 后重新运行同一命令即可升级。
+钉钉发布新版本后，重新运行 `./install.sh` 即可自动获取官网最新版并升级。
 
 卸载：
 
@@ -106,12 +110,13 @@ make test
 make compat
 ```
 
-测试使用项目自己生成的、无钉钉代码的微型 DEB fixture，覆盖转换、RPM 元数据、桌面入口和恶意 tar 路径拒绝逻辑。CI 还会从固定哈希的官方开源源码完整构建兼容 RPM。
+测试使用项目自己生成的、无钉钉代码的微型 DEB fixture，模拟官网下载与缓存，并覆盖转换、RPM 元数据、桌面入口和恶意 tar 路径/链接拒绝逻辑。CI 还会从固定哈希的官方开源源码完整构建兼容 RPM。
 
 项目目录：
 
 ```text
 install.sh                         一键入口
+scripts/download-dingtalk-deb.sh  官网最新版解析、缓存和断点续传
 scripts/build-dingtalk-rpm.sh      DEB → RPM 安全转换器
 scripts/build-compat.sh            私有兼容库构建器
 scripts/verify-install.sh          安装后验收

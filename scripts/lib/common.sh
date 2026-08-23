@@ -53,27 +53,6 @@ assert_redhat_family() {
     esac
 }
 
-latest_dingtalk_deb() {
-    local search_dir=$1
-    local candidate candidate_time latest_path='' latest_time=0
-
-    [[ -d ${search_dir} ]] || return 1
-    while IFS= read -r -d '' candidate; do
-        candidate_time=$(stat -c %Y -- "${candidate}")
-        if (( candidate_time > latest_time )); then
-            latest_time=${candidate_time}
-            latest_path=${candidate}
-        fi
-    done < <(
-        find "${search_dir}" -maxdepth 2 -type f \
-            \( -iname '*dingtalk*.deb' -o -iname 'com.alibabainc.dingtalk*.deb' \) \
-            -print0 2>/dev/null
-    )
-
-    [[ -n ${latest_path} ]] || return 1
-    printf '%s\n' "${latest_path}"
-}
-
 download_verified() {
     local url=$1
     local expected_sha256=$2

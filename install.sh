@@ -10,7 +10,8 @@ usage() {
 Usage: ./install.sh [OPTIONS] [DINGTALK.deb]
 
 Build and install the official DingTalk DEB on Fedora or a RHEL-family system.
-If DINGTALK.deb is omitted, the newest matching file under ~/Downloads is used.
+If DINGTALK.deb is omitted, the latest matching package is downloaded directly
+from DingTalk's official architecture-specific endpoint.
 
 Options:
   --build-only       Build the RPMs but do not install them
@@ -62,13 +63,6 @@ fi
 (( EUID != 0 )) || die "Run ./install.sh as your normal user; it invokes sudo only when needed."
 assert_redhat_family
 
-if [[ -z ${deb_file} ]]; then
-    deb_file=$(latest_dingtalk_deb "${HOME}/Downloads") || \
-        die "No DingTalk DEB found under ${HOME}/Downloads. Download it from https://www.dingtalk.com/download first."
-    info "Automatically selected ${deb_file}"
-fi
-deb_file=$(realpath -- "${deb_file}")
-[[ -f ${deb_file} ]] || die "DEB file not found: ${deb_file}"
 mkdir -p -- "${output_dir}"
 output_dir=$(realpath -- "${output_dir}")
 result_dir=$(mktemp -d /var/tmp/dingtalk-fedora-results.XXXXXX)
@@ -79,6 +73,7 @@ cleanup_results() {
     esac
 }
 trap cleanup_results EXIT
+download_result=${result_dir}/downloaded-deb
 compat_result=${result_dir}/compat-rpms
 dingtalk_result=${result_dir}/dingtalk-rpm
 
@@ -110,6 +105,19 @@ if ((${#missing_packages[@]})); then
     fi
     info "Installing missing build dependencies"
     sudo "${dnf_command}" install -y "${missing_packages[@]}"
+fi
+
+if [[ -z ${deb_file} ]]; then
+    DINGTALK_FEDORA_RESULT_FILE=${download_result} \
+        "${script_dir}/scripts/download-dingtalk-deb.sh"
+    mapfile -d '' -t downloaded_debs <"${download_result}"
+    [[ ${#downloaded_debs[@]} -eq 1 && -f ${downloaded_debs[0]} ]] || \
+        die "The official download did not produce one DEB file."
+    deb_file=${downloaded_debs[0]}
+else
+    deb_file=$(realpath -- "${deb_file}")
+    [[ -f ${deb_file} ]] || die "DEB file not found: ${deb_file}"
+    info "Using local DEB: ${deb_file}"
 fi
 
 info "Building isolated compatibility libraries"
