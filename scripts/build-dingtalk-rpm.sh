@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
@@ -143,8 +144,9 @@ Requires:       dingtalk-private-pangox
 Provides:       dingtalk = %{version}-%{release}
 
 %description
-The official, proprietary DingTalk Linux client converted locally from the
-user-supplied Debian package. This RPM is not distributed by this project.
+The official, proprietary DingTalk Linux client converted locally from a
+downloaded or explicitly supplied Debian package. This RPM is not distributed
+by this project.
 
 %prep
 
@@ -177,6 +179,8 @@ built_rpm=$(find "${topdir}/RPMS/${rpm_arch}" -maxdepth 1 -type f \
 install -p -m 0644 "${built_rpm}" "${output_dir}/"
 output_rpm=${output_dir}/$(basename -- "${built_rpm}")
 
+# This newly built local RPM has no publisher signature. Check its embedded
+# header/payload digests here; installation later honors the host DNF policy.
 rpm --nosignature -K "${output_rpm}" >/dev/null
 rpm -qp --requires "${output_rpm}" | grep -Fx dingtalk-private-openldap24 >/dev/null
 rpm -qp --requires "${output_rpm}" | grep -Fx dingtalk-private-pangox >/dev/null

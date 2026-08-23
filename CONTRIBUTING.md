@@ -1,12 +1,17 @@
-# Contributing
+# 贡献指南
 
-Contributions for additional Fedora and RHEL-family releases are welcome.
+欢迎提交对其他 Fedora、RHEL 系发行版和 CPU 架构的支持。
 
-Before opening a pull request:
+提交拉取请求前，请遵守以下要求：
 
-1. Do not commit DingTalk DEB/RPM files or extracted proprietary payloads.
-2. Run `make test`.
-3. Run `make compat` when changing either compatibility spec or patch.
-4. Keep installation paths scoped to DingTalk; do not replace distribution
-   OpenLDAP, Pango, FFmpeg or Qt packages.
-5. Describe the distribution release and architecture used for testing.
+1. 不得提交钉钉 DEB、RPM、解包后的专有文件、账号数据或聊天数据；
+2. 不得包含个人目录、电子邮箱、访问令牌、密钥、密码或其他隐私信息；
+3. 不得修改钉钉专有可执行文件，也不得绕过登录、许可、更新、签名或安全检查；
+4. 运行 `make test`；
+5. 修改兼容 RPM 规范或补丁时，运行 `make compat`；
+6. 将安装路径限制在钉钉专用目录，不得替换发行版的 OpenLDAP、Pango、FFmpeg 或 Qt 软件包；
+7. 在拉取请求中说明测试所用的发行版版本和 CPU 架构。
+
+除非文件另有明确声明，向本项目提交的原创贡献按 Apache License 2.0 提供。来自第三方项目的文件和补丁必须保留原许可证、版权及来源说明。
+
+安全问题请按照 [SECURITY.md](SECURITY.md) 私下报告，不要在公开议题中发布利用细节。

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 %global debug_package %{nil}
 %global compat_libdir %{_libdir}/dingtalk-compat
 

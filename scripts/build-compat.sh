@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
@@ -60,6 +61,8 @@ install -p -m 0644 "${openldap_rpm}" "${output_dir}/"
 pangox_rpm="${output_dir}/$(basename -- "${pangox_rpm}")"
 openldap_rpm="${output_dir}/$(basename -- "${openldap_rpm}")"
 
+# These newly built local RPMs have no publisher signatures. Check their
+# embedded digests here; installation later honors the host DNF policy.
 rpm --nosignature -K "${pangox_rpm}" "${openldap_rpm}" >/dev/null
 rpm -qp --provides "${pangox_rpm}" | grep -F 'libpangox-1.0.so.0()(64bit)' >/dev/null
 rpm -qp --provides "${openldap_rpm}" | grep -F 'liblber-2.4.so.2(OPENLDAP_2.4_2)(64bit)' >/dev/null

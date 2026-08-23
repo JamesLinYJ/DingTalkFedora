@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+# SPDX-License-Identifier: Apache-2.0
 """Extract an uncompressed tar stream after strict path and link validation."""
 
 from __future__ import annotations

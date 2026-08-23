@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
@@ -151,19 +152,17 @@ printf '  %s\n' "${pangox_rpm}" "${openldap_rpm}" "${dingtalk_rpm}"
 install_rpms=("${pangox_rpm}" "${openldap_rpm}" "${dingtalk_rpm}")
 pending_count=$(offline_queue_count)
 if (( pending_count > 0 )); then
-    warn "Preserving an existing DNF offline queue with ${pending_count} cached packages."
-    if ! rpm --nosignature -Uvh --test "${install_rpms[@]}"; then
-        die "The local RPM transaction needs additional dependencies. Apply the pending offline update first, then rerun this installer."
-    fi
-    sudo rpm --nosignature -Uvh "${install_rpms[@]}"
-else
-    if command -v dnf5 >/dev/null 2>&1; then
-        dnf_command=dnf5
-    else
-        dnf_command=dnf
-    fi
-    sudo "${dnf_command}" install -y --nogpgcheck "${install_rpms[@]}"
+    die "A DNF offline transaction with ${pending_count} cached packages is pending. Apply/reboot into it before installing DingTalk; the generated RPMs remain in ${output_dir}."
 fi
+
+if command -v dnf5 >/dev/null 2>&1; then
+    dnf_command=dnf5
+else
+    dnf_command=dnf
+fi
+
+# Do not override the host's localpkg_gpgcheck or RPM verification policy.
+sudo "${dnf_command}" install -y "${install_rpms[@]}"
 
 "${script_dir}/scripts/verify-install.sh"
 info "DingTalk installation completed successfully."

@@ -1,15 +1,15 @@
-# Security Policy
+# 安全策略
 
-Please report archive-extraction, privilege-boundary, package-conversion or
-installer vulnerabilities through GitHub's private vulnerability reporting
-feature when it is enabled. Repository collaborators may instead open a draft
-GitHub security advisory. If neither option is visible, contact the maintainer
-through the [JamesLinYJ GitHub profile](https://github.com/JamesLinYJ) without
-posting exploit details publicly.
+## 报告安全问题
 
-Do not include proprietary DingTalk binaries, account data, tokens or personal
-chat data in a public issue.
+归档解包、下载校验、权限边界、软件包转换或安装流程中的漏洞，请优先通过 GitHub 仓库“安全”页面中的私有漏洞报告功能提交。仓库协作者也可以创建 GitHub 安全公告草稿。
 
-The project never needs your DingTalk credentials. Administrator credentials
-must only be entered into the operating system's `sudo` prompt and must never
-be pasted into an issue or chat.
+如果私有报告入口不可用，可以创建一个不含技术细节的公开议题，请求维护者建立私下联系渠道。不要在公开议题中发布漏洞利用步骤、钉钉专有二进制、账号数据、访问令牌或聊天数据。
+
+## 凭据边界
+
+本项目不需要钉钉账号凭据。管理员密码只能输入操作系统自己的 `sudo` 提示框，不得粘贴到议题、日志或聊天中。脚本不会读取、保存或传输该密码。
+
+## 范围
+
+本仓库负责的安全范围包括官方下载地址约束、DEB 完整性检查、安全解包、RPM 构建、兼容库隔离和本地安装事务。钉钉客户端自身及钉钉在线服务中的漏洞应报告给钉钉官方安全渠道。

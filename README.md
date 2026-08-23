@@ -1,6 +1,4 @@
-# DingTalk Fedora Installer
-
-[![CI](https://github.com/JamesLinYJ/dingtalk-fedora/actions/workflows/ci.yml/badge.svg)](https://github.com/JamesLinYJ/dingtalk-fedora/actions/workflows/ci.yml)
+# 钉钉 Fedora / RHEL 系一键安装器
 
 从钉钉官网获取当前 CPU 架构的最新 Linux `.deb`，**在本机安全转换成 RPM，并自动安装到 Fedora / RHEL 系发行版**。
 
@@ -19,10 +17,18 @@
 
 本项目会从开源源代码构建两个**仅供钉钉使用的私有兼容包**，安装到 `/usr/lib64/dingtalk-compat`，不会替换系统 OpenLDAP 或 Pango。
 
+## 项目边界
+
+- 不包含、镜像或发布钉钉客户端及其专有代码；
+- 不修改钉钉可执行文件，不绕过账号登录、授权许可、更新或安全机制；
+- 不执行 DEB 维护脚本，不读取钉钉账号、聊天记录或用户目录；
+- 只转换软件包格式，并对独立的 OpenLDAP、Pangox 开源组件构建隔离兼容库；
+- 所有下载均来自钉钉、OpenLDAP 或 GNOME 的 HTTPS 官方地址。
+
 ## 一键安装
 
 ```bash
-git clone https://github.com/JamesLinYJ/dingtalk-fedora.git
+git clone <本仓库的 Git 地址> dingtalk-fedora
 cd dingtalk-fedora
 ./install.sh
 ```
@@ -76,9 +82,16 @@ cd dingtalk-fedora
 - 使用 SHA-256 固定 Pangox 和 OpenLDAP 开源源码；
 - 兼容库放在私有目录，由 `/usr/bin/dingtalk` 启动包装器按进程注入；
 - 安装后检查 RPM、`OPENLDAP_2.4_2`、Pangox、桌面入口、Chromium sandbox 权限和 ELF 依赖；
-- 检测到 DNF 离线更新队列时，不会让在线 DNF 事务清除它。依赖已齐全时改用经过 `rpm --test` 验证的本地原子事务。
+- 不覆盖系统的 RPM 签名或 DNF `localpkg_gpgcheck` 策略；
+- 检测到 DNF 离线更新队列时停止安装并保留生成的 RPM，避免在线事务清除系统更新队列。
 
 钉钉上游要求 `plugins/dtwebview/chrome-sandbox` 使用 root 所有、`4755` 权限。安装器会检查并保留这一模式。
+
+## 隐私与网络访问
+
+本项目不含遥测、统计或远程日志功能，也不需要钉钉账号凭据。`sudo` 密码只由操作系统自己的提示框读取，脚本不会接触或保存密码。
+
+网络访问仅用于解析并下载官方钉钉 DEB，以及按固定 SHA-256 下载 OpenLDAP、Pangox 开源源码。DEB、生成的 RPM、校验值、日志及用户数据都不会上传到本项目维护者或其他第三方服务。
 
 ## 更新和卸载
 
@@ -127,4 +140,6 @@ tests/                             无专有数据的端到端测试
 
 ## 法律与许可
 
-项目脚本使用 MIT License。第三方源码和补丁保留各自许可，详见 [NOTICE](NOTICE)。钉钉客户端是上游专有软件；下载、转换和使用它时请遵守钉钉的许可与服务条款。
+本项目原创脚本和打包逻辑采用宽松的 [Apache License 2.0](LICENSE)，允许个人和商业使用、修改及再发布；再发布时需保留许可证、NOTICE 和相关归属声明。可先阅读[中文许可说明](LICENSE.zh-CN)，法律解释以英文许可证原文为准。
+
+Apache-2.0 **只适用于本项目原创代码**，不适用于钉钉客户端，也不会授予钉钉商标、专有二进制或服务的任何权利。钉钉客户端仍由上游许可约束；下载、转换和使用时应遵守其许可与服务条款。OpenLDAP、Pangox 及第三方补丁保留各自许可证，详见 [NOTICE](NOTICE)。
