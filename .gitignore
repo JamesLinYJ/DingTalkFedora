@@ -1,0 +1,10 @@
+/.build/
+/.cache/
+/dist/*
+!/dist/.gitkeep
+*.deb
+*.rpm
+*.src.rpm
+*.sha256
+__pycache__/
+*.pyc

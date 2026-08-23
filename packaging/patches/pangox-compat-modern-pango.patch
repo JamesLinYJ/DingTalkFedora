@@ -1,0 +1,50 @@
+diff --git a/pangox-fontmap.c b/pangox-fontmap.c
+index 2f2d929..b391a47 100644
+--- a/pangox-fontmap.c
++++ b/pangox-fontmap.c
+@@ -36,6 +36,9 @@
+ 
+ #include "pangox-private.h"
+ 
++/* Kept as an exported compatibility symbol, but hidden by modern headers. */
++char *pango_config_key_get (const char *key);
++
+ typedef struct _PangoXFamily       PangoXFamily;
+ typedef struct _PangoXSizeInfo     PangoXSizeInfo;
+ 
+diff --git a/basic-x.c b/basic-x.c
+index 1aac86a..e254f24 100644
+--- a/basic-x.c
++++ b/basic-x.c
+@@ -556,9 +556,11 @@ static void
+ basic_engine_shape (PangoEngineShape *engine G_GNUC_UNUSED,
+ 		    PangoFont        *font,
+ 		    const char       *text,
+-		    gint              length,
++		    unsigned int      length,
+ 		    const PangoAnalysis *analysis,
+-		    PangoGlyphString *glyphs)
++		    PangoGlyphString *glyphs,
++		    const char       *paragraph_text G_GNUC_UNUSED,
++		    unsigned int      paragraph_length G_GNUC_UNUSED)
+ {
+   int n_chars;
+   int i;
+diff --git a/pangox.c b/pangox.c
+index f4f6440..6f4b2b1 100644
+--- a/pangox.c
++++ b/pangox.c
+@@ -29,6 +29,9 @@
+ #include "pango-impl-utils.h"
+ #include "pangox-private.h"
+ 
++/* Kept as an exported compatibility symbol, but hidden by modern headers. */
++PangoFontMetrics *pango_font_metrics_new (void);
++
+ #define PANGO_TYPE_X_FONT              (pango_x_font_get_type ())
+ #define PANGO_X_FONT(object)           (G_TYPE_CHECK_INSTANCE_CAST ((object), PANGO_TYPE_X_FONT, PangoXFont))
+ #define PANGO_X_FONT_CLASS(klass)      (G_TYPE_CHECK_CLASS_CAST ((klass), PANGO_TYPE_X_FONT, PangoXFontClass))
+@@ -282,1 +285,3 @@
++#if !PANGO_VERSION_CHECK (1, 44, 0)
+   font_class->find_shaper = pango_x_font_find_shaper;
++#endif

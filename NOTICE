@@ -1,0 +1,27 @@
+DingTalk Fedora Installer — third-party notices
+================================================
+
+DingTalk
+--------
+The DingTalk client is proprietary software owned by DingTalk Technology Co.,
+Ltd. and/or its affiliates. It is not included in this repository. This
+project only converts a package supplied by the user on the user's computer.
+DingTalk is a trademark of its respective owner. This project is unaffiliated
+with and is not endorsed by DingTalk or Alibaba Group.
+
+OpenLDAP 2.4.59
+---------------
+The compatibility package downloads OpenLDAP from openldap.org and builds a
+small subset under the OpenLDAP Public License 2.8. The source archive itself
+is not included in this repository.
+
+The symbol-versioning patch is derived from Debian's OpenLDAP packaging:
+https://sources.debian.org/src/openldap/2.4.57+dfsg-3+deb11u1/debian/patches/libldap-symbol-versions/
+It is retained with its original explanatory text and is applied only while
+building the OpenLDAP-licensed libraries.
+
+Pangox compatibility library 0.0.2
+----------------------------------
+The compatibility package downloads pangox-compat from download.gnome.org.
+Pangox is licensed under LGPL-2.0-or-later. The included modern-Pango patch is
+distributed under the same terms as the source files it modifies.

@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  fedora:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: >-
+          dnf install -y
+          autoconf automake binutils bzip2 chrpath coreutils cpio curl
+          cyrus-sasl-devel desktop-file-utils findutils gcc gnutls-devel
+          file gawk grep gzip libtool make pango-devel patch python3
+          redhat-rpm-config rpm-build sed tar xz zstd
+      - name: Run conversion and security tests
+        run: make test
+      - name: Build compatibility RPMs
+        run: scripts/build-compat.sh dist
