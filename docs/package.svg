@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-labelledby="title">
+  <title id="title">本地打包：将 DEB 转换为 RPM</title>
+  <rect x="4" y="4" width="152" height="152" rx="38" fill="#112D38"/>
+  <g stroke="#112D38" stroke-linejoin="round" stroke-width="5">
+    <path fill="#CCF4E9" d="M80 20 135 48 80 76 25 48Z"/>
+    <path fill="#54CFB7" d="M25 48 80 76V140L25 111Z"/>
+    <path fill="#198A86" d="M135 48 80 76V140L135 111Z"/>
+  </g>
+  <path fill="#112D38" d="M99 29 116 38 62 66V85L45 76V57Z"/>
+  <path fill="#FFBF54" d="M98 33 109 38 57 64V77L49 73V60Z"/>
+  <path fill="none" stroke="#112D38" stroke-width="6" stroke-linecap="round" d="m39 94 18 9"/>
+  <path fill="none" stroke="#112D38" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" d="M82 94h53m-17-17 17 17-17 17"/>
+  <path fill="none" stroke="#FFBF54" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M82 94h53m-17-17 17 17-17 17"/>
+</svg>
